@@ -263,6 +263,7 @@ Rules that CI enforces: no `unsafe` outside allowlisted modules, cognitive compl
 
 | Where | What |
 |---|---|
+| [Project page](https://cyberdynecorp.github.io/prometheus-agent/) | Interactive architecture diagrams, quick start and contributor guide; source in [`site/`](site/) |
 | [`proposal.md`](openspec/changes/bootstrap-prometheus-agent/proposal.md) | Scope and the 44 capabilities |
 | [`design.md`](openspec/changes/bootstrap-prometheus-agent/design.md) | Architecture decisions and shared contracts |
 | [`specs/`](openspec/changes/bootstrap-prometheus-agent/specs/) | One behavior spec per capability, requirements tagged M1–M4 |
