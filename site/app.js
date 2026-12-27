@@ -68,6 +68,59 @@ document.addEventListener('click', async e => {
   $('next').onclick = () => move(1);
 }
 
+// ---- Ideas ----------------------------------------------------------------
+{
+  // title, pitch, commands or configuration, what it needs, guides
+  const ideas = {
+    'For your code': [
+      ['Review every pull request', 'GitHub calls a webhook and the agent reads the change.',
+        '# config.toml of your profile\n[gateway.platforms.webhook]\nenabled = true\n\n[gateway.platforms.webhook.routes.pr]\nsecret_secret = "GITHUB_WEBHOOK_SECRET"\nevents = ["pull_request"]\nprompt = "Review PR #{pull_request.number}: {pull_request.html_url}"\ncoalesce = { key = "pull_request.number", window_secs = 60 }',
+        'Needs an address GitHub can reach. Webhook runs get read-only web tools unless the route names more <code>toolsets</code>, which a private repository will need.', [['gateway', 'The messaging gateway']]],
+      ['Hand over an issue and let it work', 'It keeps going on its own branch until a judge agrees it is done.',
+        'prometheus chat -w issue-123\n\n# then, in the chat\n/goal fix issue #123 and make its tests pass',
+        'Your own checkout stays as it was.', [['worktrees', 'Git worktrees'], ['session-automation', 'Session automation']]],
+      ['Keep an eye on a deploy', 'Ask once, and it checks every few minutes.',
+        '# in a chat\n/loop 5m check the deploy and tell me if anything failed',
+        'Tell it where to look, such as a status page or a command it may run.', [['session-automation', 'Session automation']]],
+    ],
+    'For your team': [
+      ['Send a morning briefing', 'Yesterday’s merged work, in the chat before stand-up.',
+        'prometheus cron add "weekdays at 9am" \\\n  --prompt "Summarise yesterday\'s merged pull requests" \\\n  --deliver telegram',
+        'Needs a connected chat and access to your repository.', [['cron', 'Scheduled jobs']]],
+      ['Pass on only the alerts that matter', 'Critical alerts reach the chat and the rest are dropped. No model runs, so it costs no tokens.',
+        '# config.toml, with the webhook adapter enabled\n[gateway.platforms.webhook.routes.alerts]\nsecret_secret = "ALERTS_SECRET"\ndeliver_only = true\ndeliver = "telegram"\nprompt = "ALERT {alert.name} on {alert.host}"\nfilters = { equals = { path = "payload.alert.severity", value = "critical" } }',
+        'Match the field names to what your monitoring tool sends.', [['gateway', 'The messaging gateway']]],
+      ['Run a small team of agents', 'Give each profile a role and let them work through a shared board.',
+        'prometheus profile create analyst --clone-from default\nprometheus profile create writer --clone-from default\nprometheus kanban create "Collect this month\'s changes" --assignee analyst\n# use the id it prints as the parent\nprometheus kanban create "Draft the release notes" \\\n  --assignee writer --parent <id> --review',
+        'The writer waits for the analyst, and the draft waits for your approval.', [['kanban', 'Kanban'], ['configuration-and-profiles', 'Profiles']]],
+    ],
+    'For yourself': [
+      ['Keep a private assistant offline', 'Run an open model on your own machine at no cost per message.',
+        'prometheus local install\nprometheus local catalog      # shows what fits your hardware\nprometheus local pull <model>\nprometheus local use <model>',
+        'After the download, prompts to the model stay on your machine. Web tools still use the network if it calls them.', [['local-models', 'Local models']]],
+      ['Talk instead of typing', 'Ask out loud and hear the answer.',
+        '# in a chat\n/voice on\n/voice tts',
+        'Needs a microphone and a speech-to-text provider.', [['voice', 'Voice mode']]],
+      ['Let it use a desktop app', 'For the program that has no API: it sees the window, clicks and types.',
+        'prometheus computer-use install\nprometheus computer-use doctor\nprometheus computer-use permissions status',
+        'Works in the background without moving your cursor. Start with something you can undo.', [['computer-use', 'Computer use']]],
+    ],
+    'To explore': [
+      ['Research a question from several sides', 'Subagents each take a part, then the main agent compares what they found.',
+        '# in a chat\nUse three subagents to compare SQLite, DuckDB and PostgreSQL\nfor a desktop app. Cite your sources and save a table to notes.md',
+        'Needs web search set up. Each subagent has its own budget.', [['delegation', 'Subagents'], ['files-and-web', 'File and web tools']]],
+      ['Measure a model before you switch', 'Run the same tasks and compare the results, not impressions.',
+        '# the built-in suite, offline with the mock model\nprometheus eval run smoke --provider mock --run-id first\nprometheus eval judge first\nprometheus eval report first',
+        'Then repeat with a real provider and tasks of your own.', [['eval', 'Evaluation suites']]],
+      ['Teach it a job it keeps getting wrong', 'It tries better instructions on a real task and shows you the winner.',
+        'prometheus config set evolve.enabled true\nprometheus evolve run --task weekly-report.toml --budget-usd 2\nprometheus evolve proposals',
+        'You write the task file, set the spending limit and approve the change.', [['harness', 'The harness and its evolution']]],
+    ],
+  };
+  $('idea').innerHTML = Object.entries(ideas).map(([group, list]) => `<div><h3>${group}</h3>${list.map(([t, pitch, c, needs, links], i) =>
+    `<details${i ? '' : ' open'}><summary>${t}<span>${pitch}</span></summary>${code(c)}<p style="margin-top:12px">${needs} ${links.map(l => guide(...l)).join(', ')}.</p></details>`).join('')}</div>`).join('');
+}
+
 // ---- Architecture ---------------------------------------------------------
 {
   // id: [x, y, w, h, title, subtitle, description, crates, guide]
