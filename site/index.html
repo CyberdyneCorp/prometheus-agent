@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Prometheus Agent</title>
+<meta name="claude:search" content="Project site and documentation for Prometheus Agent, an open repository for a Rust AI agent harness. Visitors build and try it, trace messages through an interactive architecture diagram, explore a 3D crate dependency graph, simulate crashes, permissions and harness evolution, search the guides and find a place to contribute. Burnt orange and dark coal, with a three.js fire.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<nav aria-label="Sections"><a href="#top">Prometheus</a><a href="#start">Get started</a><a href="#how">Architecture</a><a href="#crates">Crates</a><a href="#turn">Turn loop</a><a href="#safety">Safety</a><a href="#evolve">Evolution</a><a href="#extend">Extend</a><a href="#docs">Docs</a><a href="#contribute">Contribute</a></nav>
+
+<header id="top" class="band">
+<div class="copy"><h1>One agent behind every place you work</h1>
+<p>Prometheus is a personal and team AI agent harness in Rust. A single daemon owns your sessions, memory and tools, so a conversation started in Telegram can continue in the terminal or the desktop app.</p>
+<div class="row"><a class="btn" href="#start">Build and try it</a><a class="btn" href="#contribute">Contribute</a></div></div>
+<div id="fire" aria-label="A fire in a brazier, the daemon, linked to eight surfaces"></div>
+<p id="say" aria-live="polite">Pick a surface to send a message to the fire.</p>
+</header>
+<section class="band facts" aria-label="Project size">
+<div><b>49</b><span>crates in the workspace, one shipped binary</span></div>
+<div><b>44</b><span>capabilities, each with its own spec</span></div>
+<div><b>2,117</b><span>spec scenarios written down</span></div>
+<div><b>469 of 471</b><span>planned tasks done</span></div>
+<div><b>20 ms</b><span>startup budget, enforced in CI</span></div>
+</section>
+
+<main>
+<section class="band" id="start"><h2>Build it and watch it fix a bug, no API key needed</h2>
+<p class="notice"><strong>Build from source for now.</strong> The repository has no published release yet (checked 26 December 2026), so the <code>install.sh</code> one-liner in the install guide does not resolve. You need Git and <a href="https://rustup.rs">rustup</a>; the pinned toolchain, Rust 1.95, installs itself on the first build.</p>
+<div class="two"><ol class="steps" id="steps"></ol>
+<div><h3>Then do something useful</h3><p class="lead" style="margin-top:6px">Choose what you came for.</p><div class="row" id="goals" style="margin-top:14px"></div><div id="goal" aria-live="polite" style="margin-top:20px"></div></div></div>
+<h3 style="margin-top:52px">What you will see</h3>
+<div class="shots" id="shots" tabindex="0" aria-label="Screenshots"></div>
+<div class="row" style="margin-top:8px"><button id="prev">Previous</button><button id="next">Next</button></div>
+</section>
+
+<section class="band tinted" id="how"><h2>Follow a message through the daemon</h2>
+<p class="lead">One daemon runs per Prometheus home. Every surface is a client of it. Pick a journey and step through it, or select any box to see who owns it.</p>
+<div class="row" id="trips" style="margin-top:20px"></div>
+<figure class="dia"><div class="scroll"><svg id="arch" viewBox="0 0 960 566" role="group" aria-label="Architecture: clients attach to the daemon, which runs the agent, tools and storage and reaches sandboxes, plugins and model providers"></svg></div></figure>
+<div class="readout"><div class="row"><button id="back">Back</button><button class="main" id="step">Next step</button></div><div id="tell" aria-live="polite"></div></div>
+</section>
+
+<section class="band coal" id="crates"><h2>Every crate sits on the ones it uses</h2>
+<p class="lead">Height is dependency depth: <code>pmt-core</code> and <code>pmt-a2a</code> depend on no other crate, and the <code>prometheus</code> binary rests on nearly all of them. Block size follows lines of source. Drag to turn it; select a block to light up its dependencies.</p>
+<div class="graph"><div id="stack"></div><div><label for="pick">Crate</label><br><select id="pick" style="margin-top:4px"></select><div id="crate" aria-live="polite" style="margin-top:18px"></div></div></div>
+</section>
+
+<section class="band" id="turn"><h2>Pull the plug mid-turn and see what survives</h2>
+<p class="lead">Each step is committed to a journal in <code>state.db</code> before it starts. This is the turn <code>prometheus demo</code> runs: a ledger script adds debits instead of subtracting them, and the agent fixes it.</p>
+<div class="row" style="margin-top:20px"><button class="main" id="tnext">Next record</button><button id="tcrash">Pull the plug here</button><button id="treset">Start again</button></div>
+<div class="sim"><div><svg id="ring" viewBox="0 0 300 300" role="img" aria-label="The turn loop: check budgets, build the request, call the model, run tools, repeat"></svg><div id="fate" class="notice" style="margin-top:14px" aria-live="polite"></div></div><ol class="tape" id="tape"></ol></div>
+<p style="margin-top:22px">After a crash you are asked whether to resume (<code>agent.resume_on_crash</code>, default <code>ask</code>). A turn always ends with exactly one of 13 exit reasons. Read <a href="https://github.com/CyberdyneCorp/prometheus-agent/blob/main/docs/guide/turns.md">Turns and the system prompt</a>.</p>
+</section>
+
+<section class="band tinted" id="safety"><h2>Try to get something past the gates</h2>
+<p class="lead">Permissions only narrow. A subagent holds a subset of its parent’s; a plugin gets what it declares and you approved, no more. Pick an attempt.</p>
+<div class="row" id="tries" style="margin-top:20px"></div><div class="gates" id="gates"></div><p id="verdict" class="lead" aria-live="polite" style="color:var(--ink)"></p>
+<div class="scroll" style="margin-top:34px"><table class="os"><thead><tr><th>System</th><th>Sandbox</th><th>What it enforces</th></tr></thead><tbody>
+<tr><td>Linux</td><td>Landlock and seccomp</td><td>Files, network, processes and system calls. Full network control needs Linux 6.7 and unprivileged user namespaces.</td></tr>
+<tr><td>macOS</td><td>Seatbelt</td><td>Files, network and processes; system calls partially.</td></tr>
+<tr><td>Windows</td><td>AppContainer and Job Object</td><td>Files, network and processes; system calls partially.</td></tr>
+<tr><td>Android, BSDs</td><td>None</td><td>Nothing. Commands run only if you explicitly allow degraded mode.</td></tr></tbody></table></div>
+<p style="margin-top:18px">Approval prompts, redaction and skill scans are heuristics on top of these boundaries. <code>prometheus doctor security</code> reports what your machine enforces. The full trust model is in <a href="https://github.com/CyberdyneCorp/prometheus-agent/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+</section>
+
+<section class="band" id="evolve"><h2>The agent proposes a better harness; you decide</h2>
+<p class="lead">The model stays fixed. What changes is the editable text around it: prompt overlay, guardrails, tool guidance, skills, scripts and hooks. A job tries the task, proposes edits, tests them and picks one blindly, with no reference answers anywhere in the loop.</p>
+<div class="row" style="margin-top:20px"><span class="row" id="modes"></span><label for="k">Search size k = <output id="kv">2</output></label><input type="range" id="k" min="1" max="8" value="2"></div>
+<div class="tinted" style="border-radius:8px;padding:18px 20px;margin-top:16px"><div class="scroll"><div class="evo" id="evo"></div></div><div class="big" id="cost"></div></div>
+<p style="margin-top:20px">Evolution is off until you set <code>evolve.enabled = true</code>. The default policy asks before adopting anything, and changes to scripts, hooks or subagents always wait for you. An adopted version starts with your next session and <code>prometheus harness rollback</code> undoes it. See it offline with <code>prometheus demo --evolve</code>.</p>
+</section>
+
+<section class="band tinted" id="extend"><h2>Add a tool without trusting its author</h2>
+<div class="two"><div><h3>Three ways in</h3><ul class="list">
+<li><strong>WebAssembly component.</strong> Starts with no files, network, clock or environment. It names what it needs in <code>plugin.toml</code>, and gets only what you approve. Calls stop at 30 seconds and 256 MiB by default.</li>
+<li><strong>MCP server.</strong> Connect a local program or an HTTP endpoint; its tools join new sessions. Prometheus can also be the server, with <code>prometheus mcp serve</code>.</li>
+<li><strong>Python bridge.</strong> Runs existing Hermes plugins in a separate sandboxed process. It supports part of the Hermes plugin API and names any call it does not.</li></ul>
+<h3 style="margin-top:28px">What a component can implement</h3><p style="margin-top:8px">Tools, hooks, model providers, platform adapters, memory providers, context engines, terminal backends, UI panels, delegation routers, computer-use backends and benchmarks. Each has a working sample in <a href="https://github.com/CyberdyneCorp/prometheus-agent/tree/main/plugins/samples">plugins/samples</a>.</p></div>
+<div id="plug"><h3>The weather example</h3></div></div>
+</section>
+
+<section class="band" id="docs"><h2>Find the page you need</h2>
+<p class="lead">These open on GitHub. For a searchable local copy, run <code>just docs-serve</code>.</p>
+<label for="q" style="display:block;margin-top:20px">Filter guides and reference</label><input type="search" id="q" placeholder="sandbox, voice, kanban…" style="width:min(420px,100%);margin-top:4px"><span id="qn" aria-live="polite" style="margin-left:12px;color:var(--soft)"></span>
+<div class="docs" id="list"></div>
+</section>
+
+<section class="band tinted" id="contribute"><h2>Start from the spec, finish with one command</h2>
+<p class="lead">Behaviour is written down before it is built. A pull request that changes behaviour changes its spec too, and <code>just check</code> runs the same gates CI does.</p>
+<div class="two"><div><h3>Your first pull request</h3><ol class="steps" id="pr" style="margin-top:16px"></ol></div>
+<div><h3>Where would you like to work?</h3><div class="row" id="areas" style="margin-top:14px"></div><div id="area" aria-live="polite" style="margin-top:20px"></div>
+<h3 style="margin-top:44px">Limits on new code</h3><div class="big"><span><b>15</b>cognitive complexity per function</span><span><b>120</b>lines per function</span><span><b>5</b>levels of nesting</span><span><b>1,500</b>lines per file</span></div>
+<ul class="list"><li>No <code>unsafe</code> outside the modules listed in <code>health.toml</code>.</li><li>Every bug fix brings a test that fails without it.</li><li>Spawn tasks through <code>pmt_core::spawn</code>, never tokio directly.</li><li>Never edit <code>schema/</code> or <code>docs/reference/</code> by hand; run <code>just gen</code>.</li><li>Tests leave no process running.</li><li>Report vulnerabilities <a href="https://github.com/CyberdyneCorp/prometheus-agent/security">privately</a>, not in an issue.</li></ul>
+<p class="notice"><strong>No licence has been chosen yet.</strong> The README lists it as to be decided. If you plan to reuse the code or make a large contribution, ask the maintainers about terms first.</p></div></div>
+<h3 style="margin-top:52px">The gates, in the order they run</h3><ol class="gate" id="gate"></ol>
+</section>
+
+<section class="band" id="road"><h2>Three milestones shipped, two tasks open</h2>
+<div class="mile" id="mile"></div>
+<p style="margin-top:20px">The two open tasks are Discord voice channel sessions (82.1) and signed first-party plugins (83.1), which needs the maintainer’s release key. Ideas beyond the plan are in the <a href="https://github.com/CyberdyneCorp/prometheus-agent/issues">17 open issues</a>, from an AG-UI endpoint to native mobile apps.</p>
+</section>
+</main>
+<footer class="band" style="padding-block:40px"><h3>Prometheus Agent, by CyberdyneCorp</h3><p class="row" style="margin-top:12px;gap:8px 22px"><a href="https://github.com/CyberdyneCorp/prometheus-agent">Repository</a><a href="https://github.com/CyberdyneCorp/prometheus-agent/blob/main/openspec/changes/bootstrap-prometheus-agent/design.md">Design decisions</a><a href="https://github.com/CyberdyneCorp/prometheus-agent/tree/main/openspec/changes/bootstrap-prometheus-agent/specs">Specs</a><a href="https://github.com/CyberdyneCorp/prometheus-agent/blob/main/CONTRIBUTING.md">Contributing</a><a href="https://github.com/CyberdyneCorp/prometheus-agent/blob/main/docs/hermes-parity.md">Hermes parity</a></p><p style="margin-top:14px;font-size:15px">Figures taken from the main branch at 7904f001, 26 December 2026.</p></footer>
+<script src="crates.js"></script><script src="docs.js"></script><script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script><script src="scenes.js"></script>
+</body></html>
