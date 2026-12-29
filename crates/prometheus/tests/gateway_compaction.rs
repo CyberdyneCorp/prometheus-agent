@@ -12,11 +12,15 @@ use std::time::Duration;
 
 use self::common::gateway::{Daemon, gateway_home_with, send, texts, wait, wait_said};
 
+/// The end of each long answer. The platform takes 4,096 characters a
+/// message, so an answer arrives in two parts; only the last one has this.
+const ANSWER_END: &str = "end of notes";
+
 /// `q1`..`q4` get ~1,500-token answers; anything else (the summary
 /// request too) gets `fast done`.
 fn rules() -> String {
     format!(
-        "[[rule]]\nuser_regex = '^q[0-9]$'\ntext = \"{}\"\nrepeat = true\n\n\
+        "[[rule]]\nuser_regex = '^q[0-9]$'\ntext = \"{}{ANSWER_END}\"\nrepeat = true\n\n\
          [[rule]]\nrepeat = true\ntext = \"fast done\"\n",
         "long notes ".repeat(550),
     )
@@ -64,24 +68,23 @@ fn two_hours_pass(home: &Path) {
 }
 
 /// Four long exchanges, a pause, then a message that compacts first
-/// (trigger `idle`). The pause is written into the store, not slept: with
-/// a threshold short enough to sleep through, a slow runner also paused
-/// that long between two exchanges, and the early compaction changed
-/// which mock rule answered the next one.
+/// (trigger `idle`). The pause is written into the store, not slept: a
+/// threshold short enough to sleep through could also pass between two
+/// exchanges on a slow runner.
 fn idle_compaction(home: &Path) {
-    let long = |home: &Path| {
+    // Whole answers, not messages: counting every part made the wait below
+    // depend on polling between the two parts of an answer.
+    let answers = |home: &Path| {
         texts(home, "default")
             .iter()
-            .filter(|t| t.contains("long notes"))
+            .filter(|t| t.contains(ANSWER_END))
             .count()
     };
     for (n, q) in ["q1", "q2", "q3", "q4"].iter().enumerate() {
-        if n == 3 {
-            // The gap of a slow runner is no pause.
-            std::thread::sleep(Duration::from_millis(1_500));
-        }
         send(home, "default", "u1", q);
-        wait("the answer", Duration::from_mins(1), || long(home) == n + 1);
+        wait("the answer", Duration::from_mins(1), || {
+            answers(home) == n + 1
+        });
     }
     assert_eq!(
         compactions(home),
