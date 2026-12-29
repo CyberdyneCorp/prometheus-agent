@@ -23,7 +23,7 @@ fn rules() -> String {
 }
 
 const CONFIG: &str = "\n[models.\"mock/mock\"]\ncontext_window = 16000\n\n\
-                      [compression]\nidle_compact_after_secs = 1\n";
+                      [compression]\nidle_compact_after_secs = 3600\n";
 
 /// The `compression.committed` lines of the default profile's live
 /// trajectories.
@@ -42,8 +42,32 @@ fn compactions(home: &Path) -> Vec<String> {
         .collect()
 }
 
+/// Ages the chat's four exchanges by two hours, once all are stored (an
+/// answer can reach the chat before its row reaches the store).
+fn two_hours_pass(home: &Path) {
+    let db = rusqlite::Connection::open(home.join("profiles/default/state.db")).unwrap();
+    db.busy_timeout(Duration::from_secs(10)).unwrap();
+    wait("the stored answers", Duration::from_secs(30), || {
+        db.query_row(
+            "SELECT count(*) FROM messages WHERE role = 'assistant'",
+            [],
+            |row| row.get::<_, i64>(0),
+        )
+        .unwrap()
+            == 4
+    });
+    db.execute(
+        "UPDATE messages SET created_at = created_at - 2 * 3600 * 1000",
+        [],
+    )
+    .unwrap();
+}
+
 /// Four long exchanges, a pause, then a message that compacts first
-/// (trigger `idle`).
+/// (trigger `idle`). The pause is written into the store, not slept: with
+/// a threshold short enough to sleep through, a slow runner also paused
+/// that long between two exchanges, and the early compaction changed
+/// which mock rule answered the next one.
 fn idle_compaction(home: &Path) {
     let long = |home: &Path| {
         texts(home, "default")
@@ -52,13 +76,19 @@ fn idle_compaction(home: &Path) {
             .count()
     };
     for (n, q) in ["q1", "q2", "q3", "q4"].iter().enumerate() {
+        if n == 3 {
+            // The gap of a slow runner is no pause.
+            std::thread::sleep(Duration::from_millis(1_500));
+        }
         send(home, "default", "u1", q);
         wait("the answer", Duration::from_mins(1), || long(home) == n + 1);
     }
-    // Idle time runs from the session's newest row, which can be stored
-    // after the chat shows the answer: a margin over the 1 s threshold
-    // keeps a slow runner from measuring a shorter pause.
-    std::thread::sleep(Duration::from_millis(2_500));
+    assert_eq!(
+        compactions(home),
+        [""; 0],
+        "nothing compacts before the pause"
+    );
+    two_hours_pass(home);
     send(home, "default", "u1", "back again");
     wait_said(home, "default", "fast done");
     // The trajectory has its own writer thread, which can trail the chat.
