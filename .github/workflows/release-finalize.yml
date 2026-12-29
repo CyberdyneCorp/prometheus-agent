@@ -138,7 +138,7 @@ jobs:
           build-warnings: ""
           target: aarch64-apple-darwin,x86_64-apple-darwin
           cache-key: release-desktop-macos
-      - uses: taiki-e/install-action@86f7a0ffb25f40114606501a311ebcfaf882ea32 # v2.88.0
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
         with:
           tool: tauri-cli@2.12.4
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -190,7 +190,7 @@ jobs:
         with:
           build-warnings: ""
           cache-key: release-desktop-linux
-      - uses: taiki-e/install-action@86f7a0ffb25f40114606501a311ebcfaf882ea32 # v2.88.0
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
         with:
           tool: tauri-cli@2.12.4
       - name: Install the webview libraries and packaging tools
@@ -237,7 +237,7 @@ jobs:
         with:
           build-warnings: ""
           cache-key: release-desktop-windows
-      - uses: taiki-e/install-action@86f7a0ffb25f40114606501a311ebcfaf882ea32 # v2.88.0
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
         with:
           tool: tauri-cli@2.12.4
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -322,7 +322,7 @@ jobs:
           cache-key: release-finalize
       - name: Read pinned tool versions from scripts/check
         run: sed -n 's/^readonly \([A-Z_]*_VERSION\)=\(.*\)$/\1=\2/p' scripts/check >>"$GITHUB_ENV"
-      - uses: taiki-e/install-action@86f7a0ffb25f40114606501a311ebcfaf882ea32 # v2.88.0
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
         with:
           tool: cargo-deny@${{ env.CARGO_DENY_VERSION }}
       - name: Dependency gates

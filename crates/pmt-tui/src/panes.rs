@@ -175,6 +175,17 @@ impl Panes {
         self.children.get(self.child)
     }
 
+    /// Adds a child in id order, which is the order the tasks were given
+    /// in: the children of one call start concurrently, so their events
+    /// can arrive in any order. The selection stays on its child.
+    pub fn add_child(&mut self, child: Child) {
+        let at = self.children.partition_point(|c| c.id < child.id);
+        if at <= self.child && !self.children.is_empty() {
+            self.child += 1;
+        }
+        self.children.insert(at, child);
+    }
+
     /// The child `id`, if this screen saw it start.
     pub fn child_mut(&mut self, id: &str) -> Option<&mut Child> {
         self.children.iter_mut().find(|c| c.id == id)
@@ -296,6 +307,23 @@ mod tests {
         panes.toggle(Which::Tools);
         assert_eq!(panes.shown, None);
         assert!(!panes.focused);
+    }
+
+    #[test]
+    fn children_are_listed_in_task_order_whichever_starts_first() {
+        let start = Instant::now();
+        let mut panes = Panes::default();
+        panes.add_child(Child::new("sa-2", "second", start));
+        assert_eq!(panes.selected_child().unwrap().goal, "second");
+        panes.add_child(Child::new("sa-1", "first", start));
+        panes.add_child(Child::new("sa-3", "third", start));
+        let goals: Vec<&str> = panes.children.iter().map(|c| c.goal.as_str()).collect();
+        assert_eq!(goals, ["first", "second", "third"]);
+        assert_eq!(
+            panes.selected_child().unwrap().goal,
+            "second",
+            "the selection stays on its child"
+        );
     }
 
     #[test]

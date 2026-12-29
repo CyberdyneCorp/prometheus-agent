@@ -74,7 +74,7 @@ impl Tui<'_> {
                 child.took = Some(elapsed);
             }
             child.status = summary.status;
-            self.app.panes.children.push(child);
+            self.app.panes.add_child(child);
         }
         self.subscribe_selected();
     }
@@ -128,9 +128,7 @@ impl Tui<'_> {
             "subagent.spawned" => {
                 let id = text("subagent_id");
                 if panes.child_mut(&id).is_none() {
-                    panes
-                        .children
-                        .push(Child::new(&id, &text("goal"), Instant::now()));
+                    panes.add_child(Child::new(&id, &text("goal"), Instant::now()));
                 }
                 self.subscribe_selected();
             }

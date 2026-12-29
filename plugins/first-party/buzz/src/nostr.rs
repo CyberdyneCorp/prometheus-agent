@@ -140,7 +140,7 @@ impl Identity {
                 .filter(|b| b.len() == 32)
                 .ok_or("the private key must be nsec1... or 64 hex characters")?
         };
-        let key = SigningKey::from_bytes(&secret).map_err(|_| "the private key is out of range")?;
+        let key = SigningKey::from_slice(&secret).map_err(|_| "the private key is out of range")?;
         let pubkey = sign::hex(&key.verifying_key().to_bytes());
         Ok(Self {
             key,
@@ -226,7 +226,7 @@ mod tests {
         let canonical =
             json!([0, a.pubkey, 1_700_000_000u64, 22242, event["tags"], ""]).to_string();
         assert_eq!(id, sign::sha256(canonical.as_bytes()));
-        let key = VerifyingKey::from_bytes(&from_hex(&a.pubkey).unwrap()).unwrap();
+        let key = VerifyingKey::from_slice(&from_hex(&a.pubkey).unwrap()).unwrap();
         let signature =
             Signature::try_from(from_hex(event["sig"].as_str().unwrap()).unwrap().as_slice())
                 .unwrap();
