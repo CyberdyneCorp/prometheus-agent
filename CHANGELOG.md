@@ -27,6 +27,12 @@ list of `- ` entries; `## Unreleased` entries ship with the next canary.
 - The TUI's subagents pane lists the children of a delegation in task
   order; they were numbered in the order they happened to start.
 
+### Security
+
+- Dependencies with published advisories are updated: wasmtime 48.0.12
+  (the plugin sandbox), serde_json, curve25519-dalek, zbus in the desktop
+  app, and crypto-bigint in the catalog adapters' token signing.
+
 ## v0.1.0
 
 ### Features

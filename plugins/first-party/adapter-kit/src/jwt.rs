@@ -5,14 +5,14 @@
 //! bearer grant).
 //!
 //! RSA is the textbook PKCS #1 v1.5 operation on `crypto-bigint`
-//! residues, whose exponentiation runs in constant time over the
+//! Montgomery forms, whose exponentiation runs in constant time over the
 //! exponent: only RS256 is accepted, so a token naming `none`, an `HS*`
 //! algorithm or anything else never verifies, whatever the key set holds.
 
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use crypto_bigint::modular::runtime_mod::{DynResidue, DynResidueParams};
-use crypto_bigint::{U2048, U4096, Uint};
+use crypto_bigint::modular::{FixedMontyForm, FixedMontyParams};
+use crypto_bigint::{Odd, U2048, U4096, Uint};
 use serde_json::{Value, json};
 
 /// Accepted clock skew on `exp` and `nbf`.
@@ -65,16 +65,15 @@ fn uint<const L: usize>(bytes: &[u8]) -> Option<Uint<L>> {
 
 fn modpow_with<const L: usize>(base: &[u8], exp: &[u8], modulus: &[u8]) -> Option<Vec<u8>> {
     let n = uint::<L>(modulus)?;
-    // `new` panics on an even modulus (never an RSA one): refuse it first.
-    if modulus.last().is_none_or(|b| b & 1 == 0) {
-        return None;
-    }
-    let params = DynResidueParams::new(&n);
+    // `None` for an even modulus (never an RSA one).
+    let params = FixedMontyParams::new(Option::from(Odd::new(n))?);
     let x = uint::<L>(base)?;
     if x >= n {
         return None;
     }
-    let result = DynResidue::new(&x, params).pow(&uint::<L>(exp)?).retrieve();
+    let result = FixedMontyForm::new(&x, &params)
+        .pow(&uint::<L>(exp)?)
+        .retrieve();
     // Big-endian bytes of the words, most significant word first.
     let bytes: Vec<u8> = result
         .as_words()

@@ -12,4 +12,4 @@ adapter-kit = { path = "../adapter-kit" }
 serde_json.workspace = true
 # BIP-340 Schnorr signatures of the NIP-42 AUTH event (pure Rust, no RNG
 # needed: the auxiliary data is derived).
-k256 = { version = "0.13.4", default-features = false, features = ["schnorr"] }
+k256 = { version = "0.14.0", default-features = false, features = ["schnorr"] }
