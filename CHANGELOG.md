@@ -22,6 +22,11 @@ list of `- ` entries; `## Unreleased` entries ship with the next canary.
   Cursor with `migrate detect`, `migrate sync`, `migrate cleanup openclaw`
   and `migrate sessions` for Claude Code and Codex CLI conversations.
 
+### Fixes
+
+- The TUI's subagents pane lists the children of a delegation in task
+  order; they were numbered in the order they happened to start.
+
 ## v0.1.0
 
 ### Features
